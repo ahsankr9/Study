@@ -7657,5 +7657,64 @@ body .home .tiles .tile.feel i,body .home .tiles .tile.tapped i{animation:bigico
 <style id="kids-head-size">@media (max-width:700px){body .hero{padding-top:calc(10px + env(safe-area-inset-top))!important}body .hero h1{font-size:27px!important;padding:0 30px!important}body .hero .hero-name{font-size:16px!important;margin-top:6px!important;padding:1px 16px 2px}body .hero::before{width:32px!important;height:32px!important}}@media (max-width:360px){body .hero h1{font-size:25px!important}}</style>
 <style id="kids-dock">@media (max-width:700px){body .dock{justify-content:space-evenly!important}}</style>
 <style id="kids-vocab">@media (max-width:700px){body .dock #btn-vocab:not(.active),body.home-on .dock #btn-vocab{background:linear-gradient(135deg,#bfe0ff,#c9cbff)!important;color:#1d3fae!important}body .dock #btn-vocab:not(.active) .tab-text-short,body.home-on .dock #btn-vocab span{color:#1d3fae}}</style>
+<style id="kids-head-big">@media (max-width:700px){body .hero{padding-top:calc(12px + env(safe-area-inset-top))!important}body .hero h1{font-size:clamp(26px,8.2vw,33px)!important;padding:0 6px 0 16px!important;white-space:nowrap}body .hero .hero-name{font-size:19px!important;padding:2px 20px 3px}body .hero::before{width:28px!important;height:28px!important;left:4px!important}}</style>
+<script id="kids-voice">
+(function(){
+  if(!('speechSynthesis' in window))return;
+  var ss=window.speechSynthesis;
+  function voice(){
+    var v=ss.getVoices().filter(function(x){return /^en/i.test(x.lang)});
+    var pref=[/natural/i,/google.*(female|uk|us)/i,/samantha|aria|jenny|neerja|zira/i,/google/i];
+    for(var i=0;i<pref.length;i++){var f=v.find(function(x){return pref[i].test(x.name)});if(f)return f;}
+    return v[0]||null;
+  }
+  function say(text,onstart){
+    ss.cancel();
+    var u=new SpeechSynthesisUtterance(text),v=voice();
+    if(v)u.voice=v;
+    u.lang=v?v.lang:'en-US';u.rate=.95;u.pitch=1.05;
+    if(onstart)u.onstart=onstart;
+    ss.speak(u);
+  }
+  var h=new Date().getHours();
+  var g=h>=5&&h<12?'Good morning':h>=12&&h<14?'Good noon':h>=14&&h<17?'Good afternoon':h>=17&&h<21?'Good evening':'Good night';
+  var greeted=false;
+  function greet(){if(!greeted)say(g+', Arisha! Welcome.',function(){greeted=true});}
+  window.addEventListener('load',function(){setTimeout(greet,600)});
+  function first(){document.removeEventListener('click',first,true);greet();greeted=true;}
+  document.addEventListener('click',first,true);
+
+  var good=['Very good!','Excellent!','Well done, Arisha!','Great job!','Awesome!'];
+  var bad=['Oops, that is wrong. Try again.','Not quite. You can do it!','Wrong answer. Keep trying!'];
+  var lastAt=0;
+  function react(list){
+    if(Date.now()-lastAt<600)return;
+    lastAt=Date.now();
+    say(list[Math.floor(Math.random()*list.length)]);
+  }
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      var t=m.target,c=t.classList,old=' '+(m.oldValue||'')+' ';
+      if(c.contains('quiz-feedback')){
+        if(c.contains('ok')&&old.indexOf(' ok ')<0)react(good);
+        if(c.contains('bad')&&old.indexOf(' bad ')<0)react(bad);
+      }else if(c.contains('wrong')&&old.indexOf(' wrong ')<0)react(bad);
+    });
+  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+
+  ['quiz','match','spell'].forEach(function(k){
+    var el=document.getElementById(k+'FinalScore'),timer;
+    if(!el)return;
+    new MutationObserver(function(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        if(!el.offsetParent)return;
+        var n=+el.textContent.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)});
+        say(n>0?'Congratulations, Arisha! You scored '+n+' points. Well done!':'Good try, Arisha! Play again, you can do better.');
+      },1200);
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+  });
+})();
+</script>
 </body>
 </html>
