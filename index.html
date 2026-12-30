@@ -1283,6 +1283,35 @@ button,summary,.section-title{touch-action:manipulation}
   .in-app .get-app, .in-app #installBtn { display: none !important; }
   @media (display-mode: standalone), (display-mode: minimal-ui) { .get-app, #installBtn { display: none !important; } }
 </style>
+<style id="kids-look">
+body{background:radial-gradient(circle,#ffd6e8 3px,transparent 4px) 0 0/90px 90px,radial-gradient(circle,#c7e3ff 4px,transparent 5px) 45px 45px/90px 90px,#fff8e6 !important}
+.page{border:5px solid #ffc93c;border-radius:32px}
+.hero{background:linear-gradient(#38bdf8,#a5e8ff) !important;padding:22px 16px 24px !important}
+.hero::before{width:74px !important;height:74px !important;top:16px !important;left:18px !important;background:#ffd93d !important;box-shadow:0 0 0 10px rgba(255,217,61,.35)}
+.hero::after{display:none}
+.hero h1{color:#14306b;text-shadow:0 3px 0 #fff;padding:0 70px}
+.hero .hero-name{color:#be185d !important;text-shadow:0 3px 0 #fff !important}
+.section{border:3px solid var(--c2) !important;border-radius:22px !important;box-shadow:0 5px 0 var(--sf) !important}
+.section-title .num{border-radius:50% !important}
+.tab-btn{border-radius:18px 18px 0 0}
+@media (max-width:520px){.hero h1{padding:64px 0 0;font-size:27px}}
+</style>
+<style id="kids-buttons">
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tab-btn,.next-btn,.install-btn,.search-toggle{border-radius:999px !important;border:3px solid #fff !important;box-shadow:0 6px 0 rgba(30,58,138,.28) !important;transition:transform .35s cubic-bezier(.3,2.2,.5,1),box-shadow .15s,filter .2s !important}
+.tab-btn{margin-bottom:12px}
+.tab-btn:not(.active){background:#fff3b0}
+#btn-gk:not(.active){background:#c9f7d5}
+#btn-quiz:not(.active){background:#ffd3e8}
+button:not(:disabled):active{transform:translateY(5px) scale(1.12,.84) !important;box-shadow:0 1px 0 rgba(30,58,138,.28) !important}
+button.boing:not(:disabled){animation:boing .6s ease}
+@keyframes boing{25%{transform:scale(1.25,.75)}45%{transform:scale(.82,1.18) translateY(-7px)}65%{transform:scale(1.08,.93)}82%{transform:scale(.97,1.03)}}
+.pop{position:fixed;z-index:9999;pointer-events:none;font-size:20px;animation:pop .7s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(240deg) scale(.3);opacity:0}}
+@media (hover:hover){button:not(:disabled):hover{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:no-preference){.tab-btn.active{animation:wig 2.4s ease-in-out infinite}@keyframes wig{0%,70%,100%{rotate:0deg}76%{rotate:-5deg}84%{rotate:5deg}92%{rotate:-3deg}}}
+@media (prefers-reduced-motion:reduce){button.boing,.pop{animation:none !important}.pop{display:none}}
+</style>
 </head>
 <body>
 <div class="page">
@@ -7488,5 +7517,75 @@ body.home-on .tab-btn.active .badge{background:rgba(37,99,235,.12);color:#2563eb
   });
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');
+  if(!b||b.disabled)return;
+  b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing');
+  setTimeout(function(){b.classList.remove('boing')},600);
+  var r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
+  ['⭐','🎈','✨','🌈','💖','⭐'].forEach(function(c,i){
+    var n=document.createElement('span');n.className='pop';n.textContent=c;n.setAttribute('aria-hidden','true');
+    n.style.left=x-10+'px';n.style.top=y-12+'px';
+    n.style.setProperty('--x',Math.cos(i*1.05)*70+'px');n.style.setProperty('--y',Math.sin(i*1.05)*70+'px');
+    document.body.appendChild(n);setTimeout(function(){n.remove()},700);
+  });
+},true);
+</script>
+<style id="kids-tiles">
+.home .tiles{gap:14px}
+.home .tiles .tile{--edge:#888;--bg:#eee;--fg:#222;background:var(--bg)!important;color:var(--fg);border:3px solid var(--edge)!important;border-radius:28px;text-shadow:none;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px;min-height:138px;box-shadow:0 6px 0 var(--edge)!important}
+.home .tiles .tile::before{display:none}
+.home .tiles .tile::after{content:"✦";width:auto;height:auto;background:none;right:12px;top:8px;bottom:auto;font-size:20px;color:var(--edge);z-index:0}
+.home .tiles .tile i{width:66px;height:66px;font-size:36px!important;border:4px solid var(--edge);box-shadow:0 0 0 6px rgba(255,255,255,.75)}
+.home .tiles .tile b{font-family:"Baloo 2","Hind Siliguri",sans-serif;font-size:19px}
+.home .tiles .tile small{display:inline-block;margin-top:3px;padding:1px 10px;border-radius:99px;background:#fff;font-weight:700;opacity:1}
+.home .tiles .tile[data-go=vocab]{--bg:#d9ecff;--edge:#3b82f6;--fg:#153e8a}
+.home .tiles .tile[data-go=gk]{--bg:#d6f8df;--edge:#22a95a;--fg:#10572f}
+.home .tiles .tile[data-go=quiz]{--bg:#ffdcec;--edge:#ec4899;--fg:#8c1650}
+.home .tiles .tile[data-go=match]{--bg:#d4f6fa;--edge:#0ea5b7;--fg:#0b5661}
+.home .tiles .tile[data-go=spell]{--bg:#ffe8c7;--edge:#f59e0b;--fg:#7c3d06}
+.home .tiles .tile[data-go=search]{--bg:#e9e1ff;--edge:#8b5cf6;--fg:#45208c}
+.home .tiles .tile.wide{--bg:#ffe066;--edge:#f08c00;--fg:#5c2e00;flex-direction:row;justify-content:flex-start;text-align:left;min-height:84px;padding:12px 20px;gap:18px}
+.home .tiles .tile.wide::after{content:"➜";top:50%;right:18px;translate:0 -50%;font-size:28px;color:#5c2e00}
+@media (max-width:700px){.home .tiles{gap:10px}.home .tiles .tile{min-height:0;padding:8px;gap:5px;border-radius:22px}.home .tiles .tile i{width:48px;height:48px;font-size:27px!important}.home .tiles .tile b{font-size:15.5px}.home .tiles .tile.wide{min-height:62px}}
+@media (max-width:700px) and (max-height:700px){.home .tiles .tile{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px}.home .tiles .tile i{width:36px;height:36px;font-size:21px!important;border-width:2px;box-shadow:none}.home .tiles .tile::after{display:none}}
+</style>
+<style id="kids-title">
+.hero h1{font-size:clamp(28px,7vw,46px) !important;color:#fff !important;-webkit-text-stroke:7px #1e3a8a;paint-order:stroke fill;text-shadow:0 6px 0 rgba(30,58,138,.35) !important;letter-spacing:1px !important}
+.hero h1::after{display:none !important}
+.hero .hero-name{display:table;margin:12px auto 0 !important;padding:3px 24px 5px;font-size:clamp(20px,5vw,30px) !important;color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.25) !important;background:linear-gradient(135deg,#ff5fa2,#f43f7f);border:3px solid #fff;border-radius:999px;box-shadow:0 5px 0 #b4235f}
+.hero .hero-name::before{content:"⭐ ";}
+.hero .hero-name::after{content:" ⭐";}
+</style>
+<style id="kids-glass">
+.home .tiles{position:relative;isolation:isolate}
+.home .tiles::before{content:"";position:absolute;inset:-10px;z-index:-1;border-radius:36px;filter:blur(14px);background:radial-gradient(circle at 12% 12%,#ffb703 0 14%,transparent 34%),radial-gradient(circle at 88% 22%,#4ade80 0 14%,transparent 36%),radial-gradient(circle at 18% 58%,#ff5fa2 0 15%,transparent 37%),radial-gradient(circle at 82% 66%,#38bdf8 0 15%,transparent 37%),radial-gradient(circle at 45% 94%,#a78bfa 0 18%,transparent 40%),linear-gradient(#e0f2fe,#fce7f3)}
+.home .tiles .tile{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.18)),color-mix(in srgb,var(--edge) 22%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:1.5px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -10px 20px color-mix(in srgb,var(--edge) 24%,transparent),0 10px 22px color-mix(in srgb,var(--edge) 34%,transparent)!important}
+.home .tiles .tile::before{display:block;content:"";position:absolute;left:10px;right:10px;top:4px;height:36%;border-radius:20px 20px 50% 50%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));z-index:-1}
+.home .tiles .tile i{border:2px solid #fff;background:rgba(255,255,255,.6);box-shadow:inset 0 -6px 12px color-mix(in srgb,var(--edge) 30%,transparent),0 5px 12px color-mix(in srgb,var(--edge) 35%,transparent)}
+.home .tiles .tile small{background:rgba(255,255,255,.72)}
+</style>
+<style id="kids-hover">
+.home .tiles .tile{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (hover:hover){
+.home .tiles .tile:hover{filter:none}
+.home .tiles .tile:hover i{animation:ic-jump .7s ease infinite}
+.home .tiles .tile:hover::before{left:0;right:0;top:0;height:100%;border-radius:inherit;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) 0 0/260% 100% no-repeat;animation:shine .9s ease}
+.home .tiles .tile:hover::after{animation:twinkle .8s ease infinite}
+.home .tiles .tile.wide:hover::after{animation:nudge .6s ease infinite}
+}
+@keyframes ic-jump{30%{transform:translateY(-9px) rotate(-14deg) scale(1.15)}60%{transform:translateY(0) rotate(12deg) scale(.95)}}
+@keyframes shine{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes twinkle{50%{scale:1.8;rotate:90deg}}
+@keyframes nudge{50%{margin-right:-8px}}
+@media (prefers-reduced-motion:reduce){.home .tiles .tile:hover i,.home .tiles .tile:hover::before,.home .tiles .tile:hover::after{animation:none!important}}
+</style>
+<style id="kids-wobble">
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+button:not(:disabled):not(.boing):not(:active):hover{animation:hop .6s ease both}
+}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-8px) rotate(-3deg) scale(1.08)}55%{transform:translateY(-3px) rotate(2.5deg) scale(1.05)}78%{transform:translateY(-6px) rotate(-1deg) scale(1.02)}100%{transform:translateY(-4px)}}
+</style>
 </body>
 </html>
