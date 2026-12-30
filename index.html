@@ -7668,11 +7668,12 @@ body .home .tiles .tile.feel i,body .home .tiles .tile.tapped i{animation:bigico
     for(var i=0;i<pref.length;i++){var f=v.find(function(x){return pref[i].test(x.name)});if(f)return f;}
     return v[0]||null;
   }
-  function say(text,onstart){
-    ss.cancel();
+  function say(text,onstart,queue){
+    if(!queue)ss.cancel();
     var u=new SpeechSynthesisUtterance(text),v=voice();
     if(v)u.voice=v;
-    u.lang=v?v.lang:'en-US';u.rate=.95;u.pitch=1.05;
+    u.lang=v?v.lang:'en-US';
+    if(/[\u0980-\u09FF]/.test(text)){var b=ss.getVoices().find(function(x){return /^bn/i.test(x.lang)});u.voice=b||null;u.lang=b?b.lang:'bn-BD';}u.rate=.95;u.pitch=1.05;
     if(onstart)u.onstart=onstart;
     ss.speak(u);
   }
@@ -7681,8 +7682,26 @@ body .home .tiles .tile.feel i,body .home .tiles .tile.tapped i{animation:bigico
   var greeted=false;
   function greet(){if(!greeted)say(g+', Arisha! Welcome.',function(){greeted=true});}
   window.addEventListener('load',function(){setTimeout(greet,600)});
-  function first(){document.removeEventListener('click',first,true);greet();greeted=true;}
+  var greetAt=0,optionAt=0;
+  function first(){greetAt=Date.now();document.removeEventListener('click',first,true);greet();greeted=true;}
   document.addEventListener('click',first,true);
+
+  var menu={next:'Continue reading',vocab:'Vocabulary',gk:'General knowledge',quiz:'Quiz game',match:'Word match',spell:'Spelling',search:'Search'};
+  document.addEventListener('click',function(e){
+    if(!e.isTrusted)return;
+    var b=e.target.closest&&e.target.closest('button,[role="button"]:not(.section-title)');
+    if(!b||b.disabled)return;
+    var t=menu[b.dataset.go];
+    if(!t){
+      var c=(b.querySelector('.tab-text-short')||b).cloneNode(true);
+      c.querySelectorAll('.badge,small,.tab-text-full,i,[aria-hidden="true"]').forEach(function(x){if(!b.querySelector('.tab-text-short')||x.className!=='tab-text-short')x.remove()});
+      c.querySelectorAll('span,b,em,strong').forEach(function(x){if(b.closest('#quizOptions')&&/^[A-Dকখগঘ]$/.test(x.textContent.trim()))x.remove()});
+      t=c.textContent.replace(/[^A-Za-z0-9\u0980-\u09FF ,.'?-]/g,' ').replace(/\s+/g,' ').trim();
+    }
+    if(!/[A-Za-z0-9\u0980-\u09FF]/.test(t))return;
+    optionAt=Date.now();
+    say(t,null,Date.now()-greetAt<100);
+  },true);
 
   var good=['Very good!','Excellent!','Well done, Arisha!','Great job!','Awesome!'];
   var bad=['Oops, that is wrong. Try again.','Not quite. You can do it!','Wrong answer. Keep trying!'];
@@ -7690,7 +7709,7 @@ body .home .tiles .tile.feel i,body .home .tiles .tile.tapped i{animation:bigico
   function react(list){
     if(Date.now()-lastAt<600)return;
     lastAt=Date.now();
-    say(list[Math.floor(Math.random()*list.length)]);
+    say(list[Math.floor(Math.random()*list.length)],null,Date.now()-optionAt<2000);
   }
   new MutationObserver(function(ms){
     ms.forEach(function(m){
